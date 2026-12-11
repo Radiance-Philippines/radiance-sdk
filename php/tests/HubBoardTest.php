@@ -65,7 +65,9 @@ final class HubBoardTest extends TestCase
     public function testAPusherNeedsHttps(): void
     {
         $this->expectException(\InvalidArgumentException::class);
-        new Pusher('http://hub.radianceph.com', 'pos', self::SECRET);
+        // a plain-HTTP hub on purpose: the constructor must refuse it
+        $pusher = new Pusher('http://hub.radianceph.com', 'pos', self::SECRET); // NOSONAR
+        self::fail('accepted ' . $pusher::class);
     }
 
     public function testACardIsCreated(): void

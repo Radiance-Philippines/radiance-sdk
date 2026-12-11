@@ -252,7 +252,7 @@ final class Client
 
     private function cacheKey(string $what): string
     {
-        return 'radiance-id:' . $what . ':' . md5($this->issuer);
+        return 'radiance-id:' . $what . ':' . substr(hash('sha256', $this->issuer), 0, 32);
     }
 
     /**
