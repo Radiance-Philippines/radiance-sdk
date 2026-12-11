@@ -3,6 +3,7 @@
 [![Quality Gate](https://sonarcloud.io/api/project_badges/measure?project=Radiance-Philippines_radiance-sdk&metric=alert_status)](https://sonarcloud.io/summary/new_code?id=Radiance-Philippines_radiance-sdk)
 [![Security Rating](https://sonarcloud.io/api/project_badges/measure?project=Radiance-Philippines_radiance-sdk&metric=security_rating)](https://sonarcloud.io/summary/new_code?id=Radiance-Philippines_radiance-sdk)
 [![crates.io](https://img.shields.io/crates/v/radiance-id?label=crates.io)](https://crates.io/crates/radiance-id)
+[![Packagist](https://img.shields.io/packagist/v/radiance/sdk?label=packagist)](https://packagist.org/packages/radiance/sdk)
 [![Scanned by Aikido](https://img.shields.io/badge/security-scanned%20by%20Aikido-6551F5)](https://www.aikido.dev)
 
 Rust crates and a PHP package for the services of Radiance Innovation Centers in the Philippines, so any Rust or PHP
@@ -23,12 +24,10 @@ Rust, from crates.io (only the crates you use):
 cargo add radiance-id radiance-flow radiance-hub radiance-board
 ```
 
-PHP 8.2+ (`ext-curl`, `ext-json`, `ext-openssl`; no other dependency, so it runs on shared hosting). Not on Packagist
-yet, so take it from GitHub, in `composer.json`:
+PHP 8.2+ (`ext-curl`, `ext-json`, `ext-openssl`; no other dependency, so it runs on shared hosting), from Packagist:
 
-```json
-"repositories": [{ "type": "vcs", "url": "https://github.com/Radiance-Philippines/radiance-sdk" }],
-"require": { "radiance/sdk": "^0.1" }
+```sh
+composer require radiance/sdk
 ```
 
 ## Radiance ID: sign in
