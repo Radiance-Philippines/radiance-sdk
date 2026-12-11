@@ -2,6 +2,7 @@
 
 [![Quality Gate](https://sonarcloud.io/api/project_badges/measure?project=Radiance-Philippines_radiance-sdk&metric=alert_status)](https://sonarcloud.io/summary/new_code?id=Radiance-Philippines_radiance-sdk)
 [![Security Rating](https://sonarcloud.io/api/project_badges/measure?project=Radiance-Philippines_radiance-sdk&metric=security_rating)](https://sonarcloud.io/summary/new_code?id=Radiance-Philippines_radiance-sdk)
+[![crates.io](https://img.shields.io/crates/v/radiance-id?label=crates.io)](https://crates.io/crates/radiance-id)
 [![Scanned by Aikido](https://img.shields.io/badge/security-scanned%20by%20Aikido-6551F5)](https://www.aikido.dev)
 
 Rust crates and a PHP package for the services of Radiance Innovation Centers in the Philippines, so any Rust or PHP
@@ -16,16 +17,14 @@ project can use them with one dependency:
 
 ## Install
 
-Not on crates.io or Packagist yet: take it from GitHub, pinned to a tag.
+Rust, from crates.io (only the crates you use):
 
-Rust (`Cargo.toml`, only the crates you use):
-
-```toml
-radiance-id = { git = "https://github.com/Radiance-Philippines/radiance-sdk", tag = "v0.1.0" }
-radiance-flow = { git = "https://github.com/Radiance-Philippines/radiance-sdk", tag = "v0.1.0" }
+```sh
+cargo add radiance-id radiance-flow radiance-hub radiance-board
 ```
 
-PHP 8.2+ (`ext-curl`, `ext-json`, `ext-openssl`; no other dependency, so it runs on shared hosting), in `composer.json`:
+PHP 8.2+ (`ext-curl`, `ext-json`, `ext-openssl`; no other dependency, so it runs on shared hosting). Not on Packagist
+yet, so take it from GitHub, in `composer.json`:
 
 ```json
 "repositories": [{ "type": "vcs", "url": "https://github.com/Radiance-Philippines/radiance-sdk" }],
