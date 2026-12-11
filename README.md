@@ -16,16 +16,20 @@ project can use them with one dependency:
 
 ## Install
 
-Rust:
+Not on crates.io or Packagist yet: take it from GitHub, pinned to a tag.
 
-```sh
-cargo add radiance-id radiance-flow radiance-hub radiance-board   # only the ones you use
+Rust (`Cargo.toml`, only the crates you use):
+
+```toml
+radiance-id = { git = "https://github.com/Radiance-Philippines/radiance-sdk", tag = "v0.1.0" }
+radiance-flow = { git = "https://github.com/Radiance-Philippines/radiance-sdk", tag = "v0.1.0" }
 ```
 
-PHP 8.2+ (`ext-curl`, `ext-json`, `ext-openssl`; no other dependency, so it runs on shared hosting):
+PHP 8.2+ (`ext-curl`, `ext-json`, `ext-openssl`; no other dependency, so it runs on shared hosting), in `composer.json`:
 
-```sh
-composer require radiance/sdk
+```json
+"repositories": [{ "type": "vcs", "url": "https://github.com/Radiance-Philippines/radiance-sdk" }],
+"require": { "radiance/sdk": "^0.1" }
 ```
 
 ## Radiance ID: sign in

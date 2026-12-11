@@ -12,13 +12,17 @@ final class CurlTransport implements Transport
 {
     public function send(string $method, string $url, array $headers = [], ?string $body = null, float $timeout = 10.0): Response
     {
+        $lines = [];
+        foreach ($headers as $name => $value) {
+            // a token, actor or other value with a line break would add headers of its own
+            if (preg_match('/^[!#$%&\'*+.^_`|~0-9A-Za-z-]+$/', (string) $name) !== 1 || preg_match('/[\r\n\0]/', (string) $value) === 1) {
+                throw new \InvalidArgumentException("Header {$name} has a character it cannot carry.");
+            }
+            $lines[] = $name . ': ' . $value;
+        }
         $ch = curl_init($url);
         if ($ch === false) {
             throw new TransportException('cURL could not start');
-        }
-        $lines = [];
-        foreach ($headers as $name => $value) {
-            $lines[] = $name . ': ' . $value;
         }
         $got = [];
         curl_setopt_array($ch, [

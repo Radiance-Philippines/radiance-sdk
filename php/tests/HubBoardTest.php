@@ -95,6 +95,12 @@ final class HubBoardTest extends TestCase
         }
     }
 
+    public function testAHeaderWithALineBreakIsRefusedBeforeSending(): void
+    {
+        $this->expectException(\InvalidArgumentException::class);
+        (new \Radiance\Sdk\Http\CurlTransport())->send('GET', 'https://127.0.0.1:1/', ['x-flow-actor' => "bassi\r\nX-Evil: 1"]);
+    }
+
     public function testAnAttachmentIsMultipart(): void
     {
         $http = new FakeTransport([FakeTransport::json(201, ['data' => ['id' => 3]])]);
