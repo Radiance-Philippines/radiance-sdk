@@ -1,0 +1,32 @@
+[package]
+name = "radiance-hub"
+description = "Radiance Hub live lines: sign tickets for browsers and apps, and push events to the hub"
+keywords = ["sse", "realtime", "live", "radiance"]
+categories = ["web-programming"]
+readme = "README.md"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+homepage.workspace = true
+
+[lints]
+workspace = true
+
+[features]
+# the async push client (reqwest); off for apps that only sign tickets
+default = ["client"]
+client = ["dep:reqwest"]
+
+[dependencies]
+base64.workspace = true
+reqwest = { workspace = true, optional = true }
+ring.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+
+[dev-dependencies]
+tokio.workspace = true

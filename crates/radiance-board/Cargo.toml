@@ -1,0 +1,25 @@
+[package]
+name = "radiance-board"
+description = "Radiance Board REST API client: projects, boards, cards, comments, checklists, attachments, reviews"
+keywords = ["kanban", "tasks", "api", "radiance"]
+categories = ["api-bindings", "web-programming"]
+readme = "README.md"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+homepage.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+reqwest.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+
+[dev-dependencies]
+tokio.workspace = true

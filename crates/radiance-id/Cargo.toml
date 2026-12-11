@@ -1,0 +1,30 @@
+[package]
+name = "radiance-id"
+description = "Sign in with Radiance ID (OpenID Connect: authorization code + PKCE) and verify its ID tokens"
+keywords = ["oidc", "openid", "oauth2", "sso", "radiance"]
+categories = ["authentication", "web-programming"]
+readme = "README.md"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+homepage.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+base64.workspace = true
+reqwest.workspace = true
+ring.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+url.workspace = true
+
+[dev-dependencies]
+tokio.workspace = true
+rand = "0.8"
+rsa = { version = "0.9", features = ["sha2"] }
