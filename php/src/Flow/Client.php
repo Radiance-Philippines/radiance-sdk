@@ -35,7 +35,7 @@ final class Client
     /** A payload for a JobSpec: JSON, then base64 */
     public static function payload(mixed $data): string
     {
-        return base64_encode(json_encode($data, JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE));
+        return base64_encode(json_encode($data, JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE));
     }
 
     /**
@@ -56,7 +56,7 @@ final class Client
             $headers['x-flow-actor'] = $actor;
         }
         // an empty message is {} (json_encode([]) would send [])
-        $json = $body === [] ? '{}' : json_encode($body, JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
+        $json = $body === [] ? '{}' : json_encode($body, JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE);
         try {
             $r = $this->http->send('POST', $this->url . '/radiance.flow.v1.' . $method, $headers, $json, $this->timeout);
         } catch (TransportException $e) {

@@ -43,10 +43,19 @@ final class LeaseBook
         }
         try {
             $read = json_decode((string) stream_get_contents($fh), true);
+            $read = is_array($read) ? $read : [];
+            $legacy = array_is_list($read);
             $used = [];
-            foreach (is_array($read) ? $read : [] as $k => $v) {
-                [$id, $at] = is_int($k) ? [$v, $now] : [(string) $k, $v];
-                if (is_string($id) && is_int($at) && $at > $now - $this->keepSeconds) {
+            foreach ($read as $k => $v) {
+                // told apart by the value, never by the key's type: PHP turns a numeric lease ("12345") into an int key
+                if (is_int($v)) {
+                    [$id, $at] = [(string) $k, $v];
+                } elseif ($legacy && is_string($v)) {
+                    [$id, $at] = [$v, $now];
+                } else {
+                    continue;
+                }
+                if ($at > $now - $this->keepSeconds) {
                     $used[$id] = $at;
                 }
             }

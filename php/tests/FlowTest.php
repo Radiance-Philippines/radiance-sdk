@@ -111,6 +111,12 @@ final class FlowTest extends TestCase
         try {
             file_put_contents($file, '["legacy"]');
             self::assertFalse((new LeaseBook($file))->take('legacy', 5000), 'an old list counts as used now');
+            // a numeric lease becomes an int key in PHP: it must still be remembered
+            @unlink($file);
+            self::assertTrue((new LeaseBook($file))->take('12345', 2000));
+            self::assertTrue((new LeaseBook($file))->take('0', 2000));
+            self::assertFalse((new LeaseBook($file))->take('12345', 2001));
+            self::assertFalse((new LeaseBook($file))->take('0', 2001));
             file_put_contents($file, '{"old":1000,"new":1290}');
             self::assertFalse((new LeaseBook($file))->take('new', 1300));
             self::assertTrue((new LeaseBook($file))->take('old', 1301));

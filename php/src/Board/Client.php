@@ -51,7 +51,7 @@ final class Client
         $json = null;
         if ($body !== null) {
             $headers['Content-Type'] = 'application/json';
-            $json = $body === [] ? '{}' : json_encode($body, JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
+            $json = $body === [] ? '{}' : json_encode($body, JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE);
         }
 
         return $this->send($method, $url, $headers, $json);
