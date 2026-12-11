@@ -3,12 +3,23 @@
     "description": "PHP SDK for Radiance apps: Radiance ID sign-in (OIDC + PKCE), Radiance Flow jobs and signed runs, Radiance Hub live lines, Radiance Board API",
     "type": "library",
     "license": "MIT",
-    "keywords": ["radiance", "oidc", "sso", "jobs", "queue", "sse", "kanban"],
+    "keywords": [
+        "radiance",
+        "oidc",
+        "sso",
+        "jobs",
+        "queue",
+        "sse",
+        "kanban"
+    ],
     "homepage": "https://github.com/Radiance-Philippines/radiance-sdk",
-    "authors": [{ "name": "Radiance Innovation Centers in the Philippines" }],
+    "authors": [
+        {
+            "name": "Radiance Innovation Centers in the Philippines"
+        }
+    ],
     "require": {
         "php": "^8.2",
-        "ext-curl": "*",
         "ext-json": "*",
         "ext-openssl": "*"
     },
@@ -16,13 +27,18 @@
         "phpunit/phpunit": "^11.5"
     },
     "suggest": {
-        "laravel/socialite": "For Radiance\\Sdk\\Id\\Laravel\\RadianceIdProvider (Sign in with Radiance ID in Laravel)"
+        "laravel/socialite": "For Radiance\\Sdk\\Id\\Laravel\\RadianceIdProvider (Sign in with Radiance ID in Laravel)",
+        "ext-curl": "Faster HTTP; without it the SDK uses PHP streams (allow_url_fopen)"
     },
     "autoload": {
-        "psr-4": { "Radiance\\Sdk\\": "php/src/" }
+        "psr-4": {
+            "Radiance\\Sdk\\": "php/src/"
+        }
     },
     "autoload-dev": {
-        "psr-4": { "Radiance\\Sdk\\Tests\\": "php/tests/" }
+        "psr-4": {
+            "Radiance\\Sdk\\Tests\\": "php/tests/"
+        }
     },
     "scripts": {
         "test": "phpunit"

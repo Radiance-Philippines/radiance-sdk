@@ -5,37 +5,58 @@ declare(strict_types=1);
 namespace Radiance\Sdk\Flow;
 
 /**
- * The run leases already used, in one file (newest kept), so a replayed request is refused. The file lives outside the
- * web root; flock keeps two requests from writing at once.
+ * The run leases already used, in one JSON file (lease => when it was used), under flock, so a replayed request is
+ * refused. Each lease is kept for a time window, never by count: a count limit lets a flood of new leases push an old
+ * one out while its signed request can still be sent again (found by Aikido in POS v3 as Improper Authentication).
+ * The default window is the time skew each way plus a minute. The file lives outside the web root.
+ *
+ * The format is the one POS v3 has written since #362 (run/flow-leases.json); an old list of lease strings counts as
+ * used now.
  */
 final class LeaseBook
 {
-    public function __construct(private readonly string $file, private readonly int $keep = 500)
+    public const KEEP = 2 * Run::MAX_SKEW + 60;
+
+    public function __construct(private readonly string $file, private readonly int $keepSeconds = self::KEEP)
     {
     }
 
-    /** Takes the lease; false when it was taken before */
-    public function take(string $lease): bool
+    /** Takes the lease; false when it was taken before (or the book cannot be locked: fail closed) */
+    public function take(string $lease, ?int $now = null): bool
     {
+        $now ??= time();
+        if ($lease === '') {
+            return false;
+        }
         $dir = dirname($this->file);
         if (!is_dir($dir) && !@mkdir($dir, 0700, true) && !is_dir($dir)) {
-            throw new \RuntimeException("cannot create {$dir}");
+            return false;
         }
-        $fh = fopen($this->file, 'c+');
+        $fh = @fopen($this->file, 'c+');
         if ($fh === false) {
-            throw new \RuntimeException("cannot open {$this->file}");
+            return false;
+        }
+        if (!flock($fh, LOCK_EX)) {
+            fclose($fh);
+
+            return false;
         }
         try {
-            flock($fh, LOCK_EX);
-            $seen = array_values(array_filter(explode("\n", (string) stream_get_contents($fh)), static fn (string $l): bool => $l !== ''));
-            if (in_array($lease, $seen, true)) {
+            $read = json_decode((string) stream_get_contents($fh), true);
+            $used = [];
+            foreach (is_array($read) ? $read : [] as $k => $v) {
+                [$id, $at] = is_int($k) ? [$v, $now] : [(string) $k, $v];
+                if (is_string($id) && is_int($at) && $at > $now - $this->keepSeconds) {
+                    $used[$id] = $at;
+                }
+            }
+            if (isset($used[$lease])) {
                 return false;
             }
-            $seen[] = $lease;
-            $seen = array_slice($seen, -max(1, $this->keep));
-            ftruncate($fh, 0);
+            $used[$lease] = $now;
             rewind($fh);
-            fwrite($fh, implode("\n", $seen) . "\n");
+            ftruncate($fh, 0);
+            fwrite($fh, (string) json_encode($used, JSON_FORCE_OBJECT | JSON_UNESCAPED_SLASHES));
             fflush($fh);
 
             return true;

@@ -10,7 +10,8 @@ namespace Radiance\Sdk\Flow;
  */
 final class FlowException extends \RuntimeException
 {
-    public function __construct(public readonly string $flowCode, string $message, public readonly int $status = 0, ?\Throwable $previous = null)
+    /** @param bool $fromFlow the code came from Flow's own error body (false: the SDK chose it from the HTTP status or a dropped line) */
+    public function __construct(public readonly string $flowCode, string $message, public readonly int $status = 0, ?\Throwable $previous = null, public readonly bool $fromFlow = false)
     {
         parent::__construct("flow {$flowCode}: {$message}", $status, $previous);
     }

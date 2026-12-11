@@ -29,7 +29,7 @@ final class Client
         if (!preg_match('#^https?://#', $this->url) || $token === '') {
             throw new \InvalidArgumentException('A Flow URL and an app token are required.');
         }
-        $this->http = $transport ?? new CurlTransport();
+        $this->http = $transport ?? CurlTransport::orStreams();
     }
 
     /** A payload for a JobSpec: JSON, then base64 */
@@ -66,7 +66,7 @@ final class Client
         if (!$r->ok()) {
             $code = $data['code'] ?? null;
             if (is_string($code) && $code !== '') {
-                throw new FlowException($code, is_string($data['message'] ?? null) ? $data['message'] : '', $r->status);
+                throw new FlowException($code, is_string($data['message'] ?? null) ? $data['message'] : '', $r->status, null, true);
             }
             throw new FlowException($r->status >= 500 ? 'unavailable' : 'internal', 'HTTP ' . $r->status, $r->status);
         }

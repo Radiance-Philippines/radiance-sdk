@@ -10,7 +10,7 @@
 //!
 //! The answer is HTTP 200 with NDJSON ([`Line`]), one line per event, flushed as it goes; `result` comes last.
 
-use std::collections::{BTreeMap, VecDeque};
+use std::collections::BTreeMap;
 
 use base64::Engine as _;
 use base64::engine::general_purpose::STANDARD as B64;
@@ -136,35 +136,51 @@ impl RunRequest {
     }
 }
 
-/// The leases already used, newest kept (a few hundred is plenty). Keep it where every request sees it (a file
-/// or a shared store if the app runs several processes).
-#[derive(Debug, Clone, Default, Serialize, Deserialize)]
-pub struct LeaseBook {
-    seen: VecDeque<String>,
-    #[serde(default = "default_cap")]
-    cap: usize,
-}
+/// How long a used lease is remembered by default: the time skew each way, and a minute more. After that its signed
+/// request is refused for its time anyway.
+pub const LEASE_KEEP_S: i64 = 2 * MAX_SKEW_S + 60;
 
-fn default_cap() -> usize {
-    500
+/// The leases already used, each kept for a time window (never by count: a count limit lets a flood of new leases push
+/// an old one out while its signed request can still be sent again). Keep it where every request sees it (a file or a
+/// shared store if the app runs several processes). Serialized, it is the JSON object `{lease: unix time used}` that
+/// POS v3 and the PHP `LeaseBook` write.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+#[serde(transparent)]
+pub struct LeaseBook {
+    used: BTreeMap<String, i64>,
 }
 
 impl LeaseBook {
-    /// A book that remembers the last `cap` leases.
-    pub fn new(cap: usize) -> Self {
-        Self { seen: VecDeque::new(), cap: cap.max(1) }
+    /// An empty book.
+    pub fn new() -> Self {
+        Self::default()
     }
 
-    /// Takes the lease; `Err(Replay)` if it was taken before.
-    pub fn take(&mut self, lease: &str) -> Result<(), Refused> {
-        if self.seen.iter().any(|l| l == lease) {
+    /// Takes the lease at `now_s` (unix seconds), forgetting leases older than [`LEASE_KEEP_S`];
+    /// `Err(Replay)` if it was taken before or is empty.
+    pub fn take(&mut self, lease: &str, now_s: i64) -> Result<(), Refused> {
+        self.take_within(lease, now_s, LEASE_KEEP_S)
+    }
+
+    /// [`LeaseBook::take`] with your own window, in seconds (at least the skew each way).
+    pub fn take_within(&mut self, lease: &str, now_s: i64, keep_s: i64) -> Result<(), Refused> {
+        let keep_s = keep_s.max(2 * MAX_SKEW_S);
+        self.used.retain(|_, at| *at > now_s - keep_s);
+        if lease.is_empty() || self.used.contains_key(lease) {
             return Err(Refused::Replay);
         }
-        self.seen.push_back(lease.to_string());
-        while self.seen.len() > self.cap.max(1) {
-            self.seen.pop_front();
-        }
+        self.used.insert(lease.to_string(), now_s);
         Ok(())
+    }
+
+    /// How many leases are remembered.
+    pub fn len(&self) -> usize {
+        self.used.len()
+    }
+
+    /// No lease remembered.
+    pub fn is_empty(&self) -> bool {
+        self.used.is_empty()
     }
 }
 
@@ -295,12 +311,26 @@ mod tests {
 
     #[test]
     fn a_lease_works_once() {
-        let mut book = LeaseBook::new(2);
-        assert!(book.take("a").is_ok());
-        assert_eq!(book.take("a"), Err(Refused::Replay));
-        book.take("b").unwrap();
-        book.take("c").unwrap();
-        assert!(book.take("a").is_ok(), "only the last two are kept");
+        let mut book = LeaseBook::new();
+        assert!(book.take("a", 1000).is_ok());
+        assert_eq!(book.take("a", 1000), Err(Refused::Replay));
+        assert_eq!(book.take("", 1000), Err(Refused::Replay));
+        // a flood of new leases never pushes an old one out while its request is still good
+        for i in 0..2000 {
+            book.take(&format!("flood-{i}"), 1001).unwrap();
+        }
+        assert_eq!(book.take("a", 1000 + LEASE_KEEP_S - 1), Err(Refused::Replay));
+        // after the window it is forgotten (its request's time is refused by then anyway)
+        assert!(book.take("a", 1000 + LEASE_KEEP_S + 5).is_ok());
+        assert_eq!(book.len(), 1);
+    }
+
+    #[test]
+    fn a_lease_book_reads_the_php_and_pos_file() {
+        let mut book: LeaseBook = serde_json::from_str(r#"{"old":1000,"new":1290}"#).unwrap();
+        assert_eq!(book.take("new", 1300), Err(Refused::Replay));
+        assert!(book.take("old", 1301).is_ok(), "1000 is outside the 300 s window at 1301");
+        assert!(serde_json::to_string(&book).unwrap().starts_with('{'));
     }
 
     #[test]

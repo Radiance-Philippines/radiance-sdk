@@ -31,7 +31,7 @@ final class Client
         if ($token === '' || !preg_match('#^(https://|http://(127\.0\.0\.1|localhost)(:\d+)?/)#', $this->base . '/')) {
             throw new \InvalidArgumentException('A token and an https:// API address are required.');
         }
-        $this->http = $transport ?? new CurlTransport();
+        $this->http = $transport ?? CurlTransport::orStreams();
     }
 
     /**

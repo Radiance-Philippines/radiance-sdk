@@ -7,7 +7,7 @@ namespace Radiance\Sdk\Flow;
 /**
  * The app side of Flow's signed POST /_flow/run (an HTTPS runner, PROTOCOL.md §2).
  *
- *     $run = Run::fromGlobals($secret, new LeaseBook(__DIR__ . '/../run/flow-leases'));   // 401 and exit if refused
+ *     $run = Run::fromGlobals($secret, new LeaseBook(__DIR__ . '/../run/flow-leases.json'));   // 401 and exit if refused
  *     if (!in_array($run->name(), ['shop.snapshot'], true)) { Run::refuse(404, 'unknown job'); }
  *     ignore_user_abort(true);
  *     Run::start();
