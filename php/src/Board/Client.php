@@ -31,7 +31,7 @@ final class Client
         if ($token === '' || !preg_match('#^(https://|http://(127\.0\.0\.1|localhost)(:\d+)?/)#', $this->base . '/')) {
             throw new \InvalidArgumentException('A token and an https:// API address are required.');
         }
-        $this->http = $transport ?? new CurlTransport();
+        $this->http = $transport ?? CurlTransport::orStreams();
     }
 
     /**
@@ -51,7 +51,7 @@ final class Client
         $json = null;
         if ($body !== null) {
             $headers['Content-Type'] = 'application/json';
-            $json = $body === [] ? '{}' : json_encode($body, JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
+            $json = $body === [] ? '{}' : json_encode($body, JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE);
         }
 
         return $this->send($method, $url, $headers, $json);

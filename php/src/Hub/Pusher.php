@@ -36,7 +36,7 @@ final class Pusher
             throw new \InvalidArgumentException('The app secret must be at least 32 characters.');
         }
         $this->url = "{$hub}/{$app}/push";
-        $this->http = $transport ?? new CurlTransport();
+        $this->http = $transport ?? CurlTransport::orStreams();
     }
 
     /** @return array{id: int, person: int, type: string, payload: mixed} */

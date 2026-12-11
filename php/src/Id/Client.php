@@ -57,7 +57,7 @@ final class Client
         if (filter_var($this->issuer, FILTER_VALIDATE_URL) === false || filter_var($redirectUri, FILTER_VALIDATE_URL) === false) {
             throw new \InvalidArgumentException('issuer and redirectUri must be URLs');
         }
-        $this->http = $transport ?? new CurlTransport();
+        $this->http = $transport ?? CurlTransport::orStreams();
     }
 
     public function issuer(): string

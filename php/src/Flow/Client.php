@@ -29,13 +29,13 @@ final class Client
         if (!preg_match('#^https?://#', $this->url) || $token === '') {
             throw new \InvalidArgumentException('A Flow URL and an app token are required.');
         }
-        $this->http = $transport ?? new CurlTransport();
+        $this->http = $transport ?? CurlTransport::orStreams();
     }
 
     /** A payload for a JobSpec: JSON, then base64 */
     public static function payload(mixed $data): string
     {
-        return base64_encode(json_encode($data, JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE));
+        return base64_encode(json_encode($data, JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE));
     }
 
     /**
@@ -56,7 +56,7 @@ final class Client
             $headers['x-flow-actor'] = $actor;
         }
         // an empty message is {} (json_encode([]) would send [])
-        $json = $body === [] ? '{}' : json_encode($body, JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
+        $json = $body === [] ? '{}' : json_encode($body, JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE);
         try {
             $r = $this->http->send('POST', $this->url . '/radiance.flow.v1.' . $method, $headers, $json, $this->timeout);
         } catch (TransportException $e) {
@@ -66,7 +66,7 @@ final class Client
         if (!$r->ok()) {
             $code = $data['code'] ?? null;
             if (is_string($code) && $code !== '') {
-                throw new FlowException($code, is_string($data['message'] ?? null) ? $data['message'] : '', $r->status);
+                throw new FlowException($code, is_string($data['message'] ?? null) ? $data['message'] : '', $r->status, null, true);
             }
             throw new FlowException($r->status >= 500 ? 'unavailable' : 'internal', 'HTTP ' . $r->status, $r->status);
         }

@@ -89,12 +89,37 @@ final class FlowTest extends TestCase
     {
         $file = sys_get_temp_dir() . '/radiance-sdk-leases-' . bin2hex(random_bytes(4));
         try {
-            $book = new LeaseBook($file, keep: 2);
-            self::assertTrue($book->take('a'));
-            self::assertFalse($book->take('a'));
-            $book->take('b');
-            $book->take('c');
-            self::assertTrue($book->take('a'), 'only the last two are kept');
+            $book = new LeaseBook($file);
+            self::assertTrue($book->take('a', 1000));
+            self::assertFalse($book->take('a', 1000));
+            self::assertFalse($book->take('', 1000));
+            // a flood of new leases never pushes an old one out while its request is still good
+            for ($i = 0; $i < 600; $i++) {
+                $book->take("flood-{$i}", 1001);
+            }
+            self::assertFalse($book->take('a', 1000 + LeaseBook::KEEP - 1));
+            self::assertTrue($book->take('a', 1000 + LeaseBook::KEEP + 5), 'forgotten after the window');
+            self::assertSame(['a'], array_keys(json_decode((string) file_get_contents($file), true)));
+        } finally {
+            @unlink($file);
+        }
+    }
+
+    public function testALeaseBookReadsThePosFileAndItsOldList(): void
+    {
+        $file = sys_get_temp_dir() . '/radiance-sdk-leases-' . bin2hex(random_bytes(4));
+        try {
+            file_put_contents($file, '["legacy"]');
+            self::assertFalse((new LeaseBook($file))->take('legacy', 5000), 'an old list counts as used now');
+            // a numeric lease becomes an int key in PHP: it must still be remembered
+            @unlink($file);
+            self::assertTrue((new LeaseBook($file))->take('12345', 2000));
+            self::assertTrue((new LeaseBook($file))->take('0', 2000));
+            self::assertFalse((new LeaseBook($file))->take('12345', 2001));
+            self::assertFalse((new LeaseBook($file))->take('0', 2001));
+            file_put_contents($file, '{"old":1000,"new":1290}');
+            self::assertFalse((new LeaseBook($file))->take('new', 1300));
+            self::assertTrue((new LeaseBook($file))->take('old', 1301));
         } finally {
             @unlink($file);
         }
